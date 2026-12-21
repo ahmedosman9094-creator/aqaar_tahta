@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عقار طهطا - بيع وشراء وإيجار</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f5f7f6;color:#20312d}
+header{background:#123b32;color:white;padding:22px 16px 30px}
+nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:bold}
+.hero{margin-top:35px}
+.hero h1{font-size:27px}
+.hero p{color:#d5e8df}
+.search{background:white;color:#333;border-radius:14px;padding:14px;margin-top:20px}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:8px;font-size:15px;background:white}
+button{border:0;border-radius:9px;padding:13px 18px;background:#d5a64b;color:#17382d;font-weight:bold;font-size:15px;cursor:pointer}
+.search button{width:100%}
+main{padding:20px 15px;max-width:850px;margin:auto}
+.section{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px}
+.section h2{font-size:19px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat{background:white;border:1px solid #e5eae7;border-radius:12px;text-align:center;padding:14px 3px;font-size:13px;cursor:pointer}
+.cat b{display:block;font-size:24px;margin-bottom:7px}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+.card{background:white;border:1px solid #e6ebe8;border-radius:14px;overflow:hidden}
+.photo{height:140px;background:#dce8e1;display:flex;align-items:center;justify-content:center;font-size:55px}
+.details{padding:14px}
+.tag{background:#e8f2ec;color:#176344;border-radius:6px;padding:5px 9px;font-size:12px}
+.card h3{font-size:17px}
+.meta{font-size:13px;color:#68776f}
+.price{font-size:19px;font-weight:bold;color:#176344;margin:12px 0}
+.empty{background:white;padding:25px;text-align:center;border-radius:12px}
+footer{text-align:center;background:#123b32;color:white;padding:25px;margin-top:30px}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:5;padding:15px;overflow:auto}
+.modal-content{background:white;border-radius:15px;padding:20px;max-width:500px;margin:25px auto}
+.close{float:left;background:#eee}
+@media(min-width:600px){.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">🏠 عقار طهطا</div>
+<span>منصتك العقارية</span>
+</nav>
+<div class="hero">
+<h1>عقارك في طهطا.. تلاقيه بسهولة</h1>
+<p>بيع وشراء وإيجار الشقق والأراضي والمحلات</p>
+<div class="search">
+<input id="keyword" placeholder="ابحث باسم المنطقة أو العقار">
+<select id="type">
+<option value="">كل أنواع العقارات</option>
+<option>شقة</option>
+<option>أرض</option>
+<option>محل</option>
+<option>منزل</option>
+<option>عمارة</option>
+</select>
+<select id="deal">
+<option value="">بيع أو إيجار</option>
+<option>بيع</option>
+<option>إيجار</option>
+</select>
+<button onclick="searchProperties()">ابحث عن عقار</button>
+</div>
+</div>
+</header>
+
+<main>
+<div class="section">
+<h2>تصفح العقارات</h2>
+<small>طهطا والقرى المجاورة</small>
+</div>
+
+<div class="categories">
+<div class="cat" onclick="chooseType('شقة')"><b>🏢</b>شقق</div>
+<div class="cat" onclick="chooseType('أرض')"><b>🌳</b>أراضي</div>
+<div class="cat" onclick="chooseType('محل')"><b>🏪</b>محلات</div>
+<div class="cat" onclick="chooseType('منزل')"><b>🏠</b>منازل</div>
+</div>
+
+<div class="section">
+<h2>أحدث العقارات</h2>
+<small id="count"></small>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<div style="text-align:center;margin:30px 0">
+<button onclick="openModal()">＋ أضف عقارك الآن</button>
+</div>
+</main>
+
+<footer>
+<strong>عقار طهطا</strong>
+<p>نجمع البائع والمشتري في مكان واحد</p>
+© 2026 جميع الحقوق محفوظة
+</footer>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<button class="close" onclick="closeModal()">إغلاق ✕</button>
+<h2>أضف إعلانك العقاري</h2>
+<form id="addForm">
+<input id="title" required placeholder="عنوان الإعلان">
+<select id="newType">
+<option>شقة</option>
+<option>أرض</option>
+<option>محل</option>
+<option>منزل</option>
+<option>عمارة</option>
+</select>
+<select id="newDeal">
+<option>بيع</option>
+<option>إيجار</option>
+</select>
+<input id="area" required placeholder="المنطقة أو القرية">
+<input id="price" type="number" required placeholder="السعر بالجنيه">
+<input id="phone" required placeholder="رقم الهاتف">
+<button type="submit" style="width:100%">إضافة الإعلان</button>
+</form>
+</div>
+</div>
+
+<script>
+let properties=[
+{title:"شقة سكنية نموذجية",type:"شقة",deal:"بيع",area:"مدينة طهطا",price:850000},
+{title:"أرض سكنية نموذجية",type:"أرض",deal:"بيع",area:"طهطا",price:1200000},
+{title:"محل تجاري نموذجي",type:"محل",deal:"إيجار",area:"وسط طهطا",price:5000},
+{title:"شقة للإيجار نموذجية",type:"شقة",deal:"إيجار",area:"طهطا",price:2500}
+];
+
+function render(list){
+document.getElementById("count").textContent=list.length+" إعلان تجريبي";
+document.getElementById("cards").innerHTML=list.length?
+list.map(p=>`
+<div class="card">
+<div class="photo">🏡</div>
+<div class="details">
+<span class="tag">${p.deal} • ${p.type}</span>
+<h3>${p.title}</h3>
+<div class="meta">📍 ${p.area}</div>
+<div class="price">${Number(p.price).toLocaleString("ar-EG")} جنيه</div>
+</div>
+</div>`).join("")
+:'<div class="empty">لا توجد عقارات مطابقة للبحث</div>';
+}
+
+function searchProperties(){
+let k=document.getElementById("keyword").value.trim();
+let t=document.getElementById("type").value;
+let d=document.getElementById("deal").value;
+render(properties.filter(p=>
+(!k||(p.title+p.area).includes(k))&&
+(!t||p.type===t)&&
+(!d||p.deal===d)
+));
+}
+
+function chooseType(t){
+document.getElementById("type").value=t;
+searchProperties();
+}
+
+function openModal(){
+document.getElementById("modal").style.display="block";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+document.getElementById("addForm").addEventListener("submit",function(e){
+e.preventDefault();
+properties.unshift({
+title:document.getElementById("title").value,
+type:document.getElementById("newType").value,
+deal:document.getElementById("newDeal").value,
+area:document.getElementById("area").value,
+price:Number(document.getElementById("price").value)
+});
+render(properties);
+this.reset();
+closeModal();
+alert("تمت الإضافة في النسخة التجريبية فقط");
+});
+
+render(properties);
+</script>
+
+</body>
+</html>
